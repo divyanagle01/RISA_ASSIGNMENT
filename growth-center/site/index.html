@@ -1,0 +1,141 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body>
+<title>CampusFest Growth Center</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: sticky control bar (as-of date is the master control), tabbed workspace on the left, copilot docked on the right. */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --sunken: #eceff4; --ink: #141925; --muted: #5a6475; --line: #dde2ea;
+  --accent: #d98a00; --accent-ink: #8a5600; --accent-soft: #fdf1d8;
+  --data: #2a78d6; --data-soft: #d6e6f8; --ref: #8a93a3;
+  --good: #0ca30c; --warn: #fab219; --serious: #ec835a; --crit: #d03b3b;
+  --good-bg: #e3f5e3; --warn-bg: #fff3d2; --crit-bg: #fbe3e3; --info-bg: #e3edf9;
+  --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; --display: "Space Grotesk", Inter, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11141b; --surface: #191d27; --sunken: #212633; --ink: #eceef3; --muted: #a2abba; --line: #2d3442;
+  --accent: #f0a31a; --accent-ink: #f5bb55; --accent-soft: #3a2c10;
+  --data: #3987e5; --data-soft: #1f3552; --ref: #7d8696;
+  --good-bg: #153315; --warn-bg: #3d3110; --crit-bg: #401b1b; --info-bg: #1c2b40; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11141b; --surface: #191d27; --sunken: #212633; --ink: #eceef3; --muted: #a2abba; --line: #2d3442;
+  --accent: #f0a31a; --accent-ink: #f5bb55; --accent-soft: #3a2c10;
+  --data: #3987e5; --data-soft: #1f3552; --ref: #7d8696;
+  --good-bg: #153315; --warn-bg: #3d3110; --crit-bg: #401b1b; --info-bg: #1c2b40; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); margin: 0 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface) }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance }
+h1 { font-size: 18px } h2 { font-size: 15px } h3 { font-size: 13px }
+button, input, select, textarea { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--data); outline-offset: 1px }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line) }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1500px; margin: 0 auto }
+.bar .wrap { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding-block: 10px }
+.brand { display: flex; align-items: baseline; gap: 8px; margin-right: auto; min-width: 0 }
+.brand small { color: var(--muted) }
+.asof { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center }
+.asof label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em }
+.asof input[type=range] { width: 180px; accent-color: var(--accent) }
+input, select, textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0 }
+.btn { white-space: nowrap; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer }
+.btn:hover { border-color: var(--muted) }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.btn.small { padding: 2px 8px; font-size: 12px }
+.btn.danger { color: var(--crit) }
+.btn[disabled] { opacity: .5; cursor: default }
+.tabs { display: flex; gap: 2px; overflow-x: auto }
+.tabs a { padding: 8px 12px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500 }
+.tabs a[aria-current=page] { color: var(--ink); border-bottom-color: var(--accent) }
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 16px }
+@media (min-width: 1120px) { .shell { grid-template-columns: minmax(0, 1fr) 390px } .chat { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 108px); height: calc(100vh - 124px - env(safe-area-inset-top, 0px)) } #chatToggle, #chatClose { display: none } }
+@media (max-width: 1119px) { .chat { position: fixed; inset: 0; z-index: 20; border-radius: 0 !important; padding-top: env(safe-area-inset-top, 0px) } .chat:not(.open) { display: none } #chatToggle { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 15; box-shadow: 0 4px 14px rgba(0,0,0,.25) } }
+main { display: flex; flex-direction: column; gap: 16px; min-width: 0 }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0 }
+.panel > header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; margin-bottom: 10px }
+.panel > header p, .hint { color: var(--muted); font-size: 12px; margin: 0 }
+.grid { display: grid; gap: 16px } .g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)) }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 4px }
+.kpi .lab { color: var(--muted); font-size: 12px }
+.kpi .val { font: 600 26px/1.1 var(--display); font-variant-numeric: tabular-nums }
+.kpi .sub { font-size: 12px; color: var(--muted) }
+.meter { height: 6px; background: var(--sunken); border-radius: 3px; overflow: hidden } .meter i { display: block; height: 100%; background: var(--data); border-radius: 3px }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; background: var(--sunken); color: var(--ink) }
+.chip.good { background: var(--good-bg) } .chip.warn { background: var(--warn-bg) } .chip.crit { background: var(--crit-bg) } .chip.info { background: var(--info-bg) }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ref) }
+.chip.good::before { background: var(--good) } .chip.warn::before { background: var(--warn) } .chip.crit::before { background: var(--crit) } .chip.info::before { background: var(--data) }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums }
+th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: top }
+th { color: var(--muted); font-weight: 500; font-size: 12px; position: sticky; top: 0; background: var(--surface) }
+th:first-child, td:first-child, td.l, th.l { text-align: left }
+td.wrapc { white-space: normal; min-width: 220px; text-align: left }
+th[data-sort] { cursor: pointer }
+.funnel { display: grid; gap: 6px }
+.frow { display: grid; grid-template-columns: 150px minmax(0, 1fr) 76px; gap: 8px; align-items: center; font-size: 13px }
+.frow .track { height: 18px; background: var(--sunken); border-radius: 4px } .frow .fill { height: 100%; background: var(--data); border-radius: 4px; min-width: 2px }
+.frow .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500 }
+.fstep { grid-column: 2 / 4; color: var(--muted); font-size: 12px; margin: -2px 0 2px }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.seg button { border: 0; background: var(--surface); padding: 4px 10px; cursor: pointer; color: var(--muted) } .seg button[aria-pressed=true] { background: var(--sunken); color: var(--ink); font-weight: 500 }
+.chartbox { position: relative } .chartbox svg { width: 100%; height: auto; display: block }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); padding: 4px 8px; border-radius: 6px; font-size: 12px; white-space: nowrap; transform: translate(-50%, -110%) }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted) } .legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--data); vertical-align: middle; margin-right: 4px } .legend i.ref { border-top: 2px dashed var(--ref) }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; align-items: end }
+.form label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted) } .form .wide { grid-column: 1 / -1 }
+.note { background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; font-size: 13px }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px }
+.card ul, .msg ul { margin: 0; padding-left: 18px } .card li { font-size: 13px }
+.chat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; min-height: 0 }
+.chat > header .row { flex-wrap: nowrap } .chat > header { padding: 10px 12px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; justify-content: space-between }
+.msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 120px }
+.msg { max-width: 94%; padding: 8px 10px; border-radius: 10px; overflow-wrap: anywhere }
+.msg.user { align-self: flex-end; background: var(--ink); color: var(--bg) }
+.msg.bot { align-self: flex-start; background: var(--sunken) }
+.msg p { margin: 0 0 6px } .msg p:last-child { margin: 0 } .msg code { font: 12px var(--mono) }
+.msg details { margin-top: 6px; font-size: 12px; color: var(--muted) } .msg details pre { white-space: pre-wrap; font: 11px/1.4 var(--mono); margin: 4px 0; max-height: 180px; overflow: auto }
+.act { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 13px }
+.sugs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px }
+.sugs button { font-size: 12px; text-align: left; white-space: normal }
+#chatForm { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line) } #chatForm textarea { flex: 1; resize: none; height: 56px }
+.muted { color: var(--muted) } .right { text-align: right } .mono { font-family: var(--mono); font-size: 12px }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+@media (prefers-reduced-motion: no-preference) { .meter i, .frow .fill { transition: width .25s } }
+</style>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="brand"><h1 id="evName">CampusFest Growth Center</h1><small id="dsBadge">loading…</small></div>
+    <div class="asof">
+      <label for="asofDate">As of</label>
+      <input type="date" id="asofDate">
+      <input type="range" id="asofRange" aria-label="As-of date slider">
+      <span id="presets" class="row"></span>
+    </div>
+  </div>
+  <div class="wrap"><nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#overview">Overview</a><a href="#campaigns">Campaigns</a><a href="#decisions">Decisions</a><a href="#execution">Execution</a><a href="#data">Data</a>
+  </nav></div>
+</div>
+
+<div class="wrap shell">
+  <main id="main"><div class="panel"><h2>Loading the dataset…</h2><p class="hint">Reading the workbook and rebuilding every metric from source rows.</p></div></main>
+  <aside class="chat" id="chat" aria-label="Growth copilot">
+    <header><div><h2>Growth copilot</h2><p class="hint" id="chatMode">Answers from this workspace's data only</p></div>
+      <span class="row"><button class="btn small" id="chatSettings" type="button">Setup</button><button class="btn small" id="chatClear" type="button">New chat</button><button class="btn small" id="chatClose" type="button">Close</button></span></header>
+    <div id="chatSetup" hidden style="padding:10px 12px;border-bottom:1px solid var(--line)"></div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="sugs" id="sugs"></div>
+    <form id="chatForm"><textarea id="chatInput" placeholder="Ask about performance, bottlenecks, budget, or say “turn that into tasks”" aria-label="Message the copilot"></textarea><button class="btn primary" id="chatSend" type="submit">Send</button></form>
+  </aside>
+</div>
+<button class="btn primary" id="chatToggle" type="button">Ask copilot</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/alasql/4.6.6/alasql.min.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body></html>
