@@ -2,12 +2,13 @@
 
 RISA Labs Growth APM assignment, Challenge A (Attendee Growth). Submitted by DIVYA MAHENDRA NAGLE.
 
-**Live Product:** [risaassignment-site.vercel.app] (risaassignment-site.vercel.app)
+**Live Product:** [risaassignment-site.vercel.app] 
+(https://risaassignment-site.vercel.app)
 
 | Deliverable | Where |
 |---|---|
 | Three-slide strategy PDF | `slides/CampusFest-2027-Growth-Strategy.pdf` (source: `slides/strategy.html`) |
-| Working product | `site/` [risaassignment-site.vercel.app] (risaassignment-site.vercel.app), source in `app.html`, `app.js`, `engine.js` |
+| Working product | `site/` [risaassignment-site.vercel.app] (https://risaassignment-site.vercel.app), source in `app.html`, `app.js`, `engine.js` |
 | This README | research, assumptions, calculations, sources, setup, tools, limitations |
 
 ## 1. The answer in five lines
